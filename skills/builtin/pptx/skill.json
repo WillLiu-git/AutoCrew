@@ -1,0 +1,29 @@
+{
+  "actions": {
+    "validate": {
+      "description": "验证 PPTX 文档结构是否合法",
+      "script": "scripts/office/validate.py",
+      "cwd": "scripts/office",
+      "args_template": ["{input_path}"],
+      "required_args": ["input_path"],
+      "timeout_sec": 120
+    },
+    "unpack": {
+      "description": "解包 PPTX 到目录",
+      "script": "scripts/office/unpack.py",
+      "cwd": "scripts/office",
+      "args_template": ["{input_path}", "{output_dir}"],
+      "required_args": ["input_path", "output_dir"],
+      "output_keys": ["output_dir"],
+      "timeout_sec": 120
+    },
+    "thumbnail": {
+      "description": "为 PPTX 生成缩略图网格图像，方便快速审查",
+      "script": "scripts/thumbnail.py",
+      "cwd": "scripts",
+      "args_template": ["{input_path}", "{output_prefix}"],
+      "required_args": ["input_path", "output_prefix"],
+      "timeout_sec": 120
+    }
+  }
+}

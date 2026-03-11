@@ -1,0 +1,22 @@
+{
+  "actions": {
+    "extract_form_structure": {
+      "description": "提取非可填写 PDF 的表单结构并输出为 JSON",
+      "script": "scripts/extract_form_structure.py",
+      "cwd": "scripts",
+      "args_template": ["{input_path}", "{output_path}"],
+      "required_args": ["input_path", "output_path"],
+      "output_keys": ["output_path"],
+      "timeout_sec": 120
+    },
+    "extract_form_field_info": {
+      "description": "提取可填写 PDF 的字段信息并输出为 JSON",
+      "script": "scripts/extract_form_field_info.py",
+      "cwd": "scripts",
+      "args_template": ["{input_path}", "{output_path}"],
+      "required_args": ["input_path", "output_path"],
+      "output_keys": ["output_path"],
+      "timeout_sec": 120
+    }
+  }
+}

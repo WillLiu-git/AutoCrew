@@ -1,0 +1,18 @@
+{
+  "actions": {
+    "render_chart": {
+      "description": "Render a simple SVG chart for the final report",
+      "script": "scripts/render_chart.py",
+      "cwd": "scripts",
+      "args_template": [
+        "--chart-type", "{chart_type}",
+        "--title", "{title}",
+        "--labels-json", "{labels_json}",
+        "--values-json", "{values_json}",
+        "--output-path", "{output_path}"
+      ],
+      "required_args": ["chart_type", "title", "labels_json", "values_json", "output_path"],
+      "timeout_sec": 30
+    }
+  }
+}

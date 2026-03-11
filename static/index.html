@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCrew — AI 咨询团队</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <!-- ========== 顶部导航 ========== -->
+    <nav class="topbar">
+        <div class="topbar-left">
+            <span class="logo">⚡ AutoCrew</span>
+        </div>
+        <div class="topbar-center">
+            <div class="progress-steps">
+                <div class="step" data-step="input">
+                    <span class="step-num">1</span>
+                    <span class="step-label">描述项目</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="plan_review">
+                    <span class="step-num">2</span>
+                    <span class="step-label">审核团队</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="executing">
+                    <span class="step-num">3</span>
+                    <span class="step-label">执行任务</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="draft_review">
+                    <span class="step-num">4</span>
+                    <span class="step-label">审阅草稿</span>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" data-step="done">
+                    <span class="step-num">5</span>
+                    <span class="step-label">终稿</span>
+                </div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <button class="btn-icon" onclick="toggleWorkspace()" title="工作空间">📂</button>
+        </div>
+    </nav>
+
+    <!-- ========== 主内容区 ========== -->
+    <main class="main-content">
+
+        <!-- 视图 1: 项目输入 -->
+        <section id="view-input" class="view active">
+            <div class="input-container">
+                <h1>描述你的项目</h1>
+                <p class="subtitle">告诉我们你在做什么，AI 会为你组建一支专业咨询团队。</p>
+                <textarea id="project-input"
+                    placeholder="例：我在做一个用AI帮助高中生备考的教育平台，主要通过个性化题目推荐和智能讲解来提分。目标用户是高二高三学生和他们的家长。打算去找天使轮融资，大概需要300万。"
+                    rows="8"></textarea>
+
+                <!-- 材料上传区 -->
+                <div class="upload-section">
+                    <div class="upload-label">参考材料（可选）</div>
+                    <div class="upload-zone" id="upload-zone"
+                         onclick="document.getElementById('file-input').click()"
+                         ondragover="event.preventDefault(); this.classList.add('dragover')"
+                         ondragleave="this.classList.remove('dragover')"
+                         ondrop="handleFileDrop(event)">
+                        <span class="upload-icon">📎</span>
+                        <span>点击上传或拖拽文件</span>
+                        <span class="upload-hint">支持 PDF · Word · Excel · TXT · CSV · Markdown · PNG · JPG · WEBP</span>
+                    </div>
+                    <input type="file" id="file-input" multiple accept=".pdf,.docx,.doc,.xlsx,.xls,.txt,.md,.csv,.png,.jpg,.jpeg,.gif,.webp,.svg"
+                           class="hidden" onchange="handleFileSelect(event)">
+                    <div id="upload-file-list"></div>
+                </div>
+
+                <button class="btn-primary" onclick="submitProject()">
+                    <span id="submit-text">开始规划</span>
+                    <span id="submit-loading" class="hidden">规划中...</span>
+                </button>
+            </div>
+
+            <!-- 追问区 -->
+            <div id="questions-area" class="hidden">
+                <h2>需要补充一些信息</h2>
+                <div id="questions-list"></div>
+                <button class="btn-primary" onclick="submitAnswers()">提交补充信息</button>
+            </div>
+        </section>
+
+        <!-- 视图 2: 团队审核 -->
+        <section id="view-plan" class="view">
+            <div class="plan-header">
+                <h1>你的咨询团队</h1>
+                <p class="subtitle">AI 根据你的项目自动组建了以下团队，你可以调整后确认。</p>
+            </div>
+
+            <!-- 任务分析 -->
+            <div id="task-analysis" class="card analysis-card"></div>
+
+            <!-- Agent 卡片网格 -->
+            <div id="agents-grid" class="agents-grid"></div>
+
+            <!-- 添加成员 -->
+            <div class="add-agent-area">
+                <button class="btn-outline" onclick="showAddAgent()">+ 添加团队成员</button>
+            </div>
+
+            <!-- 工作流 -->
+            <div id="workflow-display" class="workflow-section"></div>
+
+            <!-- 确认按钮 -->
+            <div class="confirm-area">
+                <button class="btn-primary btn-large" id="btn-confirm-plan" onclick="confirmPlan()">确认团队，开始工作</button>
+            </div>
+        </section>
+
+        <!-- 视图 3: 执行观察 -->
+        <section id="view-execution" class="view">
+            <div class="execution-layout">
+                <div class="exec-sidebar">
+                    <h3>团队进度</h3>
+                    <div id="agent-status-list"></div>
+                </div>
+                <div class="exec-main">
+                    <div id="exec-progress-bar" class="exec-progress"></div>
+                    <div id="exec-output" class="exec-output">
+                        <p class="placeholder">等待执行开始...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="exec-footer">
+                <input type="text" id="exec-feedback-input" placeholder="输入反馈，或用 /bash <命令> 执行终端命令">
+                <button class="btn-outline" onclick="sendFeedback()">发送反馈</button>
+                <button id="btn-retry-exec" class="btn-outline hidden" onclick="retryExecution()">🔄 重试执行</button>
+                <button id="btn-gen-draft" class="btn-primary hidden" onclick="generateDraft()">生成草稿</button>
+            </div>
+        </section>
+
+        <!-- 视图 4: 草稿审阅 -->
+        <section id="view-draft" class="view">
+            <div class="draft-layout">
+                <div class="draft-sidebar">
+                    <h3>章节目录</h3>
+                    <div id="draft-toc"></div>
+                </div>
+                <div class="draft-main">
+                    <div id="draft-content"></div>
+                </div>
+                <div class="draft-actions">
+                    <h3>操作</h3>
+                    <div id="draft-action-panel">
+                        <p class="placeholder">选择左侧章节</p>
+                    </div>
+                </div>
+            </div>
+            <div class="draft-footer">
+                <button class="btn-primary btn-large" id="btn-finalize" onclick="requestFinalize()">满意，生成终稿</button>
+            </div>
+        </section>
+
+        <!-- 视图 5: 终稿 -->
+        <section id="view-final" class="view">
+            <div class="final-toolbar">
+                <h1>商业计划书</h1>
+                <div>
+                    <button class="btn-outline" onclick="copyFinal()">📋 复制全文</button>
+                    <button class="btn-outline" onclick="downloadFinal()">💾 下载 Markdown</button>
+                </div>
+            </div>
+            <div id="final-content" class="final-document"></div>
+        </section>
+    </main>
+
+    <!-- ========== 工作空间侧边栏 ========== -->
+    <aside id="workspace-sidebar" class="workspace-sidebar">
+        <div class="ws-header">
+            <h3>工作空间</h3>
+            <button class="btn-icon" onclick="toggleWorkspace()">✕</button>
+        </div>
+        <div id="ws-file-tree"></div>
+        <div id="ws-file-content" class="hidden">
+            <button class="btn-outline btn-sm" onclick="closeFileView()">← 返回</button>
+            <pre id="ws-file-text"></pre>
+        </div>
+    </aside>
+
+    <!-- ========== 模态框: 添加 Agent ========== -->
+    <div id="modal-add-agent" class="modal hidden">
+        <div class="modal-content">
+            <h2>添加团队成员</h2>
+            <label>描述你需要的角色：</label>
+            <textarea id="new-agent-desc" rows="3" placeholder="例：一个专门研究教育行业政策法规的分析师"></textarea>
+            <div class="modal-actions">
+                <button class="btn-outline" onclick="hideAddAgent()">取消</button>
+                <button class="btn-primary" onclick="addAgent()">添加</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== 模态框: 编辑 Agent ========== -->
+    <div id="modal-edit-agent" class="modal hidden">
+        <div class="modal-content">
+            <h2>编辑团队成员</h2>
+            <input type="hidden" id="edit-agent-id">
+            <label>角色名称</label>
+            <input type="text" id="edit-agent-role">
+            <label>工作目标</label>
+            <textarea id="edit-agent-goal" rows="3"></textarea>
+            <div class="modal-actions">
+                <button class="btn-outline" onclick="hideEditAgent()">取消</button>
+                <button class="btn-primary" onclick="saveAgentEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

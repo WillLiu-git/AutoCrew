@@ -1,0 +1,29 @@
+{
+  "actions": {
+    "validate": {
+      "description": "验证 XLSX 文档结构是否合法",
+      "script": "scripts/office/validate.py",
+      "cwd": "scripts/office",
+      "args_template": ["{input_path}"],
+      "required_args": ["input_path"],
+      "timeout_sec": 120
+    },
+    "unpack": {
+      "description": "解包 XLSX 到目录",
+      "script": "scripts/office/unpack.py",
+      "cwd": "scripts/office",
+      "args_template": ["{input_path}", "{output_dir}"],
+      "required_args": ["input_path", "output_dir"],
+      "output_keys": ["output_dir"],
+      "timeout_sec": 120
+    },
+    "recalc": {
+      "description": "用 LibreOffice 重新计算工作簿公式",
+      "script": "scripts/recalc.py",
+      "cwd": "scripts",
+      "args_template": ["{input_path}"],
+      "required_args": ["input_path"],
+      "timeout_sec": 120
+    }
+  }
+}

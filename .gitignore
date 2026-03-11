@@ -1,0 +1,35 @@
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Private local notes
+CLAUDE.md
+AutoCrew.md
+
+# Editor and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Runtime state and local sandboxes
+.claude/
+.skill_runtime/
+session_state.json
+session_state.json.bak
+workspace_snapshot.json
+
+# Generated uploads and report assets
+static/uploads/
+static/generated/
+
+# Optional local workspace outputs
+workspace/

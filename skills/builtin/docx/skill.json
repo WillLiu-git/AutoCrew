@@ -1,0 +1,30 @@
+{
+  "actions": {
+    "validate": {
+      "description": "验证 DOCX/PPTX/XLSX Office 文档结构是否合法",
+      "script": "scripts/office/validate.py",
+      "cwd": "scripts/office",
+      "args_template": ["{input_path}"],
+      "required_args": ["input_path"],
+      "timeout_sec": 120
+    },
+    "unpack": {
+      "description": "解包 Office 文档到目录，供后续检查或编辑",
+      "script": "scripts/office/unpack.py",
+      "cwd": "scripts/office",
+      "args_template": ["{input_path}", "{output_dir}"],
+      "required_args": ["input_path", "output_dir"],
+      "output_keys": ["output_dir"],
+      "timeout_sec": 120
+    },
+    "accept_changes": {
+      "description": "接受 DOCX 中的所有修订并导出新文件",
+      "script": "scripts/accept_changes.py",
+      "cwd": "scripts",
+      "args_template": ["{input_path}", "{output_path}"],
+      "required_args": ["input_path", "output_path"],
+      "output_keys": ["output_path"],
+      "timeout_sec": 120
+    }
+  }
+}
